@@ -6,13 +6,23 @@ import React, { useEffect, useState } from 'react';
 // RoomId 只允许英文、数字和 . _ -（半角）：直接过滤掉非法字符，不在界面上解释
 const ROOM_ID_STRIP = /[^A-Za-z0-9._-]/g;
 
+// 挂载后再生成随机示例，避免 SSR 水合不一致
+const randomRoomId = () => {
+  const chars = 'abcdefghijklmnopqrstuvwxyz0123456789';
+  let s = '';
+  for (let i = 0; i < 6; i++) s += chars[Math.floor(Math.random() * chars.length)];
+  return s;
+};
+
 export default function Page() {
   const router = useRouter();
   const [room, setRoom] = useState('');
   const [name, setName] = useState('');
+  const [roomExample, setRoomExample] = useState('');
 
   useEffect(() => {
     setName(localStorage.getItem('meet-name') || '');
+    setRoomExample(randomRoomId());
   }, []);
 
   const enter = (e: React.FormEvent) => {
@@ -28,16 +38,14 @@ export default function Page() {
   return (
     <main style={pageStyle}>
       <form onSubmit={enter} style={cardStyle}>
-        <h1 style={{ margin: '0 0 6px', fontSize: 22, fontWeight: 650 }}>Noworry Meeting</h1>
-        <p style={{ margin: '0 0 22px', color: '#9aa1b5', fontSize: 14 }}>
-          Enter the same RoomId to join the same room.
-        </p>
+        <h1 style={{ margin: '0 0 22px', fontSize: 22, fontWeight: 650 }}>Noworry Meeting</h1>
 
         <label style={labelStyle}>RoomId</label>
         <input
+          autoFocus
           value={room}
           onChange={(e) => setRoom(e.target.value.replace(ROOM_ID_STRIP, ''))}
-          placeholder="e.g. client-review-room"
+          placeholder={roomExample ? `e.g. ${roomExample}` : undefined}
           autoComplete="off"
           spellCheck={false}
           style={inputStyle}
