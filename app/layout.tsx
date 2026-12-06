@@ -6,10 +6,10 @@ import { Toaster } from 'react-hot-toast';
 
 export const metadata: Metadata = {
   title: {
-    default: '线上会议',
+    default: 'Noworry Meeting',
     template: '%s',
   },
-  description: '在线音视频会议',
+  description: 'Simple online audio and video meetings',
   icons: {
     icon: { rel: 'icon', url: '/favicon.ico' },
   },
@@ -21,7 +21,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="zh-CN">
+    <html lang="en">
       <body data-lk-theme="default">
         <Toaster />
         {children}
