@@ -36,6 +36,7 @@ const SHOW_SETTINGS_MENU = process.env.NEXT_PUBLIC_SHOW_SETTINGS_MENU == 'true';
 
 export function PageClientImpl(props: {
   roomName: string;
+  userName?: string;
   region?: string;
   hq: boolean;
   codec: VideoCodec;
@@ -54,11 +55,11 @@ export function PageClientImpl(props: {
   }, []);
   const preJoinDefaults = React.useMemo(() => {
     return {
-      username: '',
+      username: props.userName ?? '',
       videoEnabled: hasVideoInput !== false,
       audioEnabled: true,
     };
-  }, [hasVideoInput]);
+  }, [hasVideoInput, props.userName]);
   const [connectionDetails, setConnectionDetails] = React.useState<ConnectionDetails | undefined>(
     undefined,
   );

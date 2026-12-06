@@ -12,6 +12,7 @@ export default async function Page({
     region?: string;
     hq?: string;
     codec?: string;
+    name?: string;
   }>;
 }) {
   const _params = await params;
@@ -25,6 +26,7 @@ export default async function Page({
   return (
     <PageClientImpl
       roomName={_params.roomName}
+      userName={typeof _searchParams.name === 'string' ? _searchParams.name : undefined}
       region={_searchParams.region}
       hq={hq}
       codec={codec}

@@ -3,6 +3,9 @@
 import { useRouter } from 'next/navigation';
 import React, { useEffect, useState } from 'react';
 
+// RoomId 只允许英文、数字和 . _ -（半角）：直接过滤掉非法字符，不在界面上解释
+const ROOM_ID_STRIP = /[^A-Za-z0-9._-]/g;
+
 export default function Page() {
   const router = useRouter();
   const [room, setRoom] = useState('');
@@ -14,56 +17,73 @@ export default function Page() {
 
   const enter = (e: React.FormEvent) => {
     e.preventDefault();
-    const r = room.trim() || '默认会议室';
-    const n = name.trim();
-    if (n) localStorage.setItem('meet-name', n);
-    const qs = n ? `?name=${encodeURIComponent(n)}` : '';
-    router.push(`/rooms/${encodeURIComponent(r)}${qs}`);
+    const id = room.trim();
+    if (!id) return;
+    const who = name.trim();
+    if (who) localStorage.setItem('meet-name', who);
+    const qs = who ? `?name=${encodeURIComponent(who)}` : '';
+    router.push(`/rooms/${encodeURIComponent(id)}${qs}`);
   };
 
   return (
-    <main
-      style={{
-        minHeight: '100vh',
-        display: 'grid',
-        placeItems: 'center',
-        background: 'radial-gradient(900px 600px at 20% 10%, #1b2040 0%, transparent 60%), #0d0f17',
-        color: '#e9ecf6',
-        fontFamily: 'system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif',
-        padding: 24,
-      }}
-    >
-      <form
-        onSubmit={enter}
-        style={{
-          width: 'min(420px, 100%)',
-          background: '#161a26',
-          border: '1px solid #262b3b',
-          borderRadius: 20,
-          padding: '32px 28px',
-          boxShadow: '0 24px 60px -24px #000',
-        }}
-      >
-        <h1 style={{ margin: '0 0 6px', fontSize: 22, fontWeight: 650 }}>加入会议</h1>
+    <main style={pageStyle}>
+      <form onSubmit={enter} style={cardStyle}>
+        <h1 style={{ margin: '0 0 6px', fontSize: 22, fontWeight: 650 }}>Noworry Meeting</h1>
         <p style={{ margin: '0 0 22px', color: '#9aa1b5', fontSize: 14 }}>
-          输入会议室名称，和对方用同一个名称即可进同一个房间。
+          Enter the same RoomId to join the same room.
         </p>
-        <label style={{ display: 'block', fontSize: 13, color: '#9aa1b5', marginBottom: 6 }}>会议室</label>
+
+        <label style={labelStyle}>RoomId</label>
         <input
           value={room}
-          onChange={(e) => setRoom(e.target.value)}
-          placeholder="例如：客户会议-张三"
+          onChange={(e) => setRoom(e.target.value.replace(ROOM_ID_STRIP, ''))}
+          placeholder="e.g. client-review-room"
+          autoComplete="off"
+          spellCheck={false}
           style={inputStyle}
         />
-        <label style={{ display: 'block', fontSize: 13, color: '#9aa1b5', margin: '16px 0 6px' }}>你的名字</label>
-        <input value={name} onChange={(e) => setName(e.target.value)} placeholder="例如：小王" style={inputStyle} />
+
+        <label style={{ ...labelStyle, marginTop: 16 }}>Your Name</label>
+        <input
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          placeholder="e.g. David"
+          style={inputStyle}
+        />
+
         <button type="submit" style={buttonStyle}>
-          进入会议
+          Join
         </button>
       </form>
     </main>
   );
 }
+
+const pageStyle: React.CSSProperties = {
+  minHeight: '100vh',
+  display: 'grid',
+  placeItems: 'center',
+  background: 'radial-gradient(900px 600px at 20% 10%, #1b2040 0%, transparent 60%), #0d0f17',
+  color: '#e9ecf6',
+  fontFamily: 'system-ui, -apple-system, "Segoe UI", "PingFang SC", sans-serif',
+  padding: 24,
+};
+
+const cardStyle: React.CSSProperties = {
+  width: 'min(420px, 100%)',
+  background: '#161a26',
+  border: '1px solid #262b3b',
+  borderRadius: 20,
+  padding: '32px 28px',
+  boxShadow: '0 24px 60px -24px #000',
+};
+
+const labelStyle: React.CSSProperties = {
+  display: 'block',
+  fontSize: 13,
+  color: '#9aa1b5',
+  marginBottom: 6,
+};
 
 const inputStyle: React.CSSProperties = {
   width: '100%',
