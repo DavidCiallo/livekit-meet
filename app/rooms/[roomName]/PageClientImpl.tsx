@@ -43,13 +43,22 @@ export function PageClientImpl(props: {
   const [preJoinChoices, setPreJoinChoices] = React.useState<LocalUserChoices | undefined>(
     undefined,
   );
+  // 没有摄像头的机器（台机、云桌面）别默认开视频：PreJoin 一挂载就去请求设备，
+  // 拿不到会直接抛 NotFoundError，整个页面卡在「unexpected error」
+  const [hasVideoInput, setHasVideoInput] = React.useState<boolean | undefined>(undefined);
+  React.useEffect(() => {
+    navigator.mediaDevices
+      ?.enumerateDevices()
+      .then((devices) => setHasVideoInput(devices.some((d) => d.kind === 'videoinput')))
+      .catch(() => setHasVideoInput(true));
+  }, []);
   const preJoinDefaults = React.useMemo(() => {
     return {
       username: '',
-      videoEnabled: true,
+      videoEnabled: hasVideoInput !== false,
       audioEnabled: true,
     };
-  }, []);
+  }, [hasVideoInput]);
   const [connectionDetails, setConnectionDetails] = React.useState<ConnectionDetails | undefined>(
     undefined,
   );
@@ -70,7 +79,10 @@ export function PageClientImpl(props: {
 
   return (
     <main data-lk-theme="default" style={{ height: '100%' }}>
-      {connectionDetails === undefined || preJoinChoices === undefined ? (
+      {hasVideoInput === undefined ? (
+        // 等设备枚举回来再挂 PreJoin，否则它可能带着「开视频」的默认值去请求不存在的摄像头
+        <div style={{ display: 'grid', placeItems: 'center', height: '100%' }} />
+      ) : connectionDetails === undefined || preJoinChoices === undefined ? (
         <div style={{ display: 'grid', placeItems: 'center', height: '100%' }}>
           <PreJoin
             defaults={preJoinDefaults}
@@ -200,9 +212,9 @@ function VideoConferenceComponent(props: {
 
   const router = useRouter();
   const handleOnLeave = React.useCallback(() => router.push('/'), [router]);
+  // 设备缺失之类的常见错误不该用弹窗拦住界面：只记控制台，能降级就降级
   const handleError = React.useCallback((error: Error) => {
     console.error(error);
-    alert(`Encountered an unexpected error, check the console logs for details: ${error.message}`);
   }, []);
   const handleEncryptionError = React.useCallback((error: Error) => {
     console.error(error);
